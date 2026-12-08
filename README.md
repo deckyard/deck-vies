@@ -12,6 +12,8 @@ consultation number as proof of the check. Numbers are normalised and
 checked against their country's syntax offline; VIES's faults keep "the
 member state is down, try later" apart from "the number is wrong".
 
+This deck is part of [Deckyard](https://github.com/deckyard), community decks for [Jennifer](https://jennifer-lang.dev/).
+
 **[Documentation](https://deckyard.github.io/deck-vies/)**
 
 ## Install
