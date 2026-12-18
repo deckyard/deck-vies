@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.27.0
+# pragma-jennifer-version: >=0.29.0
 # pragma-jennifer-capability: net
 
 /**
@@ -19,11 +19,10 @@
  * A refused or failed check throws `ViesError` (kind `"vies"`) with VIES's
  * fault `code` and whether it is `transient` (a member state or the service
  * is down or busy, or the service shows its 503 maintenance page: try
- * again later); those are retried with backoff first. A reply over the size cap is kind `"limit"`, a server that
- * does not answer in time `"timeout"`, one that closes the connection
- * mid-reply `"closed"`, and one that cannot be reached (refused, reset, DNS,
- * TLS, a close before any answer) is a `net.NetError` (kind `"net"`), never
- * retried.
+ * again later); those are retried with backoff first. A reply over the size cap is kind `"limit"`,
+ * a server that does not answer in time `"timeout"`, one that closes the connection mid-reply
+ * `"closed"`, and one that cannot be reached (refused, reset, DNS, TLS, a close before any answer)
+ * is a `net.NetError` (kind `"net"`), never retried.
  *
  * `status` asks VIES's availability endpoint which member states it can
  * reach now, before a batch of checks or to tell an outage apart.
@@ -53,20 +52,20 @@ import "soap.j" as soap;
 export def const ERROR_KIND as string init "vies";
 
 /** The VIES SOAP service. */
-export def const ENDPOINT as string init "https://ec.europa.eu/taxation_customs/vies/services/checkVatService";
+export def const ENDPOINT as string init "https://ec.europa.eu/taxation_customs/vies/services/checkVatService"; # lint-disable: L203
 
 /**
  * The Commission's test service: fixed answers by number (100 valid, 200
  * invalid, 201 `INVALID_INPUT`, 300 `SERVICE_UNAVAILABLE`, ...).
  */
-export def const TEST_ENDPOINT as string init "https://ec.europa.eu/taxation_customs/vies/services/checkVatTestService";
+export def const TEST_ENDPOINT as string init "https://ec.europa.eu/taxation_customs/vies/services/checkVatTestService"; # lint-disable: L203
 
 /**
  * VIES's REST availability endpoint, read by `status`. It is not under the
  * SOAP endpoint's path, so `withEndpoint` does not move it; see
  * `withStatusEndpoint`.
  */
-export def const STATUS_ENDPOINT as string init "https://ec.europa.eu/taxation_customs/vies/rest-api/check-status";
+export def const STATUS_ENDPOINT as string init "https://ec.europa.eu/taxation_customs/vies/rest-api/check-status"; # lint-disable: L203
 
 /** The `availability` VIES gives a member state it can reach. */
 export def const AVAILABLE as string init "Available";
@@ -341,7 +340,7 @@ func shown(text as string) {
  *
  * @return {Client} the client
  */
-export func client() {
+export func client() as Client {
     return Client{
         endpoint: ENDPOINT,
         statusEndpoint: STATUS_ENDPOINT,
@@ -360,7 +359,7 @@ export func client() {
  *
  * @return {Client} the client
  */
-export func sandboxClient() {
+export func sandboxClient() as Client {
     def c as Client init client();
     $c.endpoint = TEST_ENDPOINT;
     $c.retries = 0;
@@ -377,7 +376,7 @@ export func sandboxClient() {
  * @return {Client} the changed copy
  * @throws {ViesError} kind `"vies"` for any other URL
  */
-export func withEndpoint(c as Client, url as string) {
+export func withEndpoint(c as Client, url as string) as Client {
     $c.endpoint = checkedEndpoint($url);
     return $c;
 }
@@ -391,7 +390,7 @@ export func withEndpoint(c as Client, url as string) {
  * @return {Client} the changed copy
  * @throws {ViesError} kind `"vies"` for any other URL
  */
-export func withStatusEndpoint(c as Client, url as string) {
+export func withStatusEndpoint(c as Client, url as string) as Client {
     $c.statusEndpoint = checkedEndpoint($url);
     return $c;
 }
@@ -422,7 +421,7 @@ func checkedEndpoint(url as string) {
  * @return {Client} the changed copy
  * @throws {ViesError} kind `"vies"` outside that range
  */
-export func withTimeout(c as Client, ms as int) {
+export func withTimeout(c as Client, ms as int) as Client {
     if ($ms < 1000 or $ms > 300000) {
         fail("a timeout is 1000 to 300000 ms, got " + convert.toString($ms));
     }
@@ -440,7 +439,7 @@ export func withTimeout(c as Client, ms as int) {
  * @return {Client} the changed copy
  * @throws {ViesError} kind `"vies"` outside those ranges
  */
-export func withRetries(c as Client, n as int, backoffMs as int) {
+export func withRetries(c as Client, n as int, backoffMs as int) as Client {
     if ($n < 0 or $n > 10 or $backoffMs < 0 or $backoffMs > MAX_WAIT_MS) {
         fail("retries are 0 to 10 and a backoff 0 to " + convert.toString(MAX_WAIT_MS) + " ms");
     }
@@ -455,7 +454,7 @@ export func withRetries(c as Client, n as int, backoffMs as int) {
  *
  * @return {list of string} the codes, sorted
  */
-export func countries() {
+export func countries() as list of string {
     return lists.sort(maps.keys(SYNTAX));
 }
 
@@ -476,7 +475,7 @@ export func countries() {
  *   vies.normalize("de", "DE 123.456.789");   # VatId{country: "DE", number: "123456789"}
  *   vies.normalize("BE", "BE 417.497.106");   # VatId{country: "BE", number: "0417497106"}
  */
-export func normalize(country as string, number as string) {
+export func normalize(country as string, number as string) as VatId {
     def cc as string init strings.upper(strings.trim($country));
     if ($cc == "GR") {
         $cc = "EL";
@@ -510,7 +509,7 @@ export func normalize(country as string, number as string) {
  * @return {VatId} the normalised number
  * @throws {ViesError} kind `"vies"` as `normalize`, or without a prefix
  */
-export func parse(vat as string) {
+export func parse(vat as string) as VatId {
     def t as string init regex.replace('[\s.\-]', $vat, "");
     if (len($t) < 3 or not regex.matches('^[A-Za-z]{2}', $t)) {
         fail("a VAT number starts with its country code, got " + shown($vat));
@@ -525,7 +524,7 @@ export func parse(vat as string) {
  * @param id {VatId} the number, from `normalize` or `parse`
  * @return {bool} true when the syntax fits
  */
-export func isWellFormed(id as VatId) {
+export func isWellFormed(id as VatId) as bool {
     if (not maps.has(SYNTAX, $id.country)) {
         return false;
     }
@@ -758,7 +757,7 @@ func optional(a as Answer, name as string) {
  * @example
  *   def r as vies.Result init vies.check(vies.client(), "AT", "U12345678");
  */
-export func check(c as Client, country as string, number as string) {
+export func check(c as Client, country as string, number as string) as Result {
     def id as VatId init ready($c, $country, $number);
     def what as string init "checkVat " + $id.country + $id.number;
     def op as xml.Value init soap.operation(
@@ -797,7 +796,7 @@ export func checkApprox(
     country as string,
     number as string,
     requesterCountry as string,
-    requesterNumber as string) {
+    requesterNumber as string) as ApproxResult {
     def id as VatId init ready($c, $country, $number);
     def me as VatId init ready($c, $requesterCountry, $requesterNumber);
     def what as string init "checkVatApprox " + $id.country + $id.number;
@@ -851,7 +850,7 @@ export func checkApprox(
  *       }
  *   }
  */
-export func status(c as Client) {
+export func status(c as Client) as Status {
     def what as string init "status";
     def o as http.Options;
     $o.timeoutMs = $c.timeoutMs;
