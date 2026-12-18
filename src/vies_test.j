@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.27.0
+# pragma-jennifer-version: >=0.29.0
 
 /**
  * White-box tests: jennifer test src/vies_test.j
@@ -40,27 +40,65 @@ def struct Fake {
 
 def const XML_TYPE as string init "text/xml; charset=utf-8";
 
-def const ENV_OPEN as string init '<env:Envelope xmlns:env="http://schemas.xmlsoap.org/soap/envelope/"><env:Header/><env:Body>';
+def const ENV_OPEN as string init '<env:Envelope ' +
+    'xmlns:env="http://schemas.xmlsoap.org/soap/envelope/"><env:Header/><env:Body>';
 def const ENV_CLOSE as string init '</env:Body></env:Envelope>';
 
 # recorded: checkVat IE 6388047V on the live service
 def const VALID as string init ENV_OPEN +
-    '<ns2:checkVatResponse xmlns:ns2="urn:ec.europa.eu:taxud:vies:services:checkVat:types"><ns2:countryCode>IE</ns2:countryCode><ns2:vatNumber>6388047V</ns2:vatNumber><ns2:requestDate>2026-11-14+01:00</ns2:requestDate><ns2:valid>true</ns2:valid><ns2:name>GOOGLE IRELAND LIMITED</ns2:name><ns2:address>3RD FLOOR, GORDON HOUSE, BARROW STREET, DUBLIN 4</ns2:address></ns2:checkVatResponse>' +
+    '<ns2:checkVatResponse xmlns:ns2="urn:ec.europa.eu:taxud:vies:services:checkVat:types">' +
+    '<ns2:countryCode>IE</ns2:countryCode><ns2:vatNumber>6388047V</ns2:vatNumber>' +
+    '<ns2:requestDate>2026-11-14+01:00</ns2:requestDate><ns2:valid>true</ns2:valid>' +
+    '<ns2:name>GOOGLE IRELAND LIMITED</ns2:name>' +
+    '<ns2:address>3RD FLOOR, GORDON HOUSE, BARROW STREET, DUBLIN 4</ns2:address>' +
+    '</ns2:checkVatResponse>' +
     ENV_CLOSE;
 
 # recorded: checkVat DE 200 on the test service (an invalid number)
 def const INVALID as string init ENV_OPEN +
-    '<ns2:checkVatResponse xmlns:ns2="urn:ec.europa.eu:taxud:vies:services:checkVat:types"><ns2:countryCode>DE</ns2:countryCode><ns2:vatNumber>200</ns2:vatNumber><ns2:requestDate>2026-11-14+01:00</ns2:requestDate><ns2:valid>false</ns2:valid><ns2:name>---</ns2:name><ns2:address>---</ns2:address></ns2:checkVatResponse>' +
+    '<ns2:checkVatResponse xmlns:ns2="urn:ec.europa.eu:taxud:vies:services:checkVat:types">' +
+    '<ns2:countryCode>DE</ns2:countryCode><ns2:vatNumber>200</ns2:vatNumber>' +
+    '<ns2:requestDate>2026-11-14+01:00</ns2:requestDate><ns2:valid>false</ns2:valid>' +
+    '<ns2:name>---</ns2:name><ns2:address>---</ns2:address></ns2:checkVatResponse>' +
     ENV_CLOSE;
 
 # recorded: checkVatApprox DE 100 by AT 100 on the test service
 def const APPROX as string init ENV_OPEN +
-    '<ns2:checkVatApproxResponse xmlns:ns2="urn:ec.europa.eu:taxud:vies:services:checkVat:types"><ns2:countryCode>DE</ns2:countryCode><ns2:vatNumber>100</ns2:vatNumber><ns2:requestDate>2026-11-14+01:00</ns2:requestDate><ns2:valid>true</ns2:valid><ns2:traderName>John Doe</ns2:traderName><ns2:traderCompanyType>000</ns2:traderCompanyType><ns2:traderAddress>123 Main St, Anytown, UK</ns2:traderAddress><ns2:traderNameMatch>1</ns2:traderNameMatch><ns2:traderCompanyTypeMatch>1</ns2:traderCompanyTypeMatch><ns2:traderStreetMatch>1</ns2:traderStreetMatch><ns2:traderPostcodeMatch>1</ns2:traderPostcodeMatch><ns2:traderCityMatch>1</ns2:traderCityMatch><ns2:requestIdentifier>WAPI0000001</ns2:requestIdentifier></ns2:checkVatApproxResponse>' +
+    '<ns2:checkVatApproxResponse xmlns:ns2="urn:ec.europa.eu:taxud:vies:services:checkVat:types">' +
+    '<ns2:countryCode>DE</ns2:countryCode><ns2:vatNumber>100</ns2:vatNumber>' +
+    '<ns2:requestDate>2026-11-14+01:00</ns2:requestDate><ns2:valid>true</ns2:valid>' +
+    '<ns2:traderName>John Doe</ns2:traderName>' +
+    '<ns2:traderCompanyType>000</ns2:traderCompanyType>' +
+    '<ns2:traderAddress>123 Main St, Anytown, UK</ns2:traderAddress>' +
+    '<ns2:traderNameMatch>1</ns2:traderNameMatch>' +
+    '<ns2:traderCompanyTypeMatch>1</ns2:traderCompanyTypeMatch>' +
+    '<ns2:traderStreetMatch>1</ns2:traderStreetMatch>' +
+    '<ns2:traderPostcodeMatch>1</ns2:traderPostcodeMatch>' +
+    '<ns2:traderCityMatch>1</ns2:traderCityMatch>' +
+    '<ns2:requestIdentifier>WAPI0000001</ns2:requestIdentifier></ns2:checkVatApproxResponse>' +
     ENV_CLOSE;
 
 # recorded: GET check-status on the live service (whitespace removed)
 def const STATUS as string init
-    '{"vow":{"available":true},"countries":[{"countryCode":"AT","availability":"Available"},{"countryCode":"BE","availability":"Available"},{"countryCode":"BG","availability":"Available"},{"countryCode":"CY","availability":"Available"},{"countryCode":"CZ","availability":"Available"},{"countryCode":"DE","availability":"Available"},{"countryCode":"DK","availability":"Available"},{"countryCode":"EE","availability":"Available"},{"countryCode":"EL","availability":"Available"},{"countryCode":"ES","availability":"Available"},{"countryCode":"FI","availability":"Available"},{"countryCode":"FR","availability":"Available"},{"countryCode":"HR","availability":"Available"},{"countryCode":"HU","availability":"Available"},{"countryCode":"IE","availability":"Available"},{"countryCode":"IT","availability":"Available"},{"countryCode":"LT","availability":"Unavailable"},{"countryCode":"LU","availability":"Available"},{"countryCode":"LV","availability":"Unavailable"},{"countryCode":"MT","availability":"Available"},{"countryCode":"NL","availability":"Available"},{"countryCode":"PL","availability":"Available"},{"countryCode":"PT","availability":"Available"},{"countryCode":"RO","availability":"Available"},{"countryCode":"SE","availability":"Available"},{"countryCode":"SI","availability":"Available"},{"countryCode":"SK","availability":"Available"},{"countryCode":"XI","availability":"Available"}]}';
+    '{"vow":{"available":true},"countries":[{"countryCode":"AT","availability":"Available"},' +
+    '{"countryCode":"BE","availability":"Available"},{"countryCode":"BG",' +
+    '"availability":"Available"},{"countryCode":"CY","availability":"Available"},' +
+    '{"countryCode":"CZ","availability":"Available"},{"countryCode":"DE",' +
+    '"availability":"Available"},{"countryCode":"DK","availability":"Available"},' +
+    '{"countryCode":"EE","availability":"Available"},{"countryCode":"EL",' +
+    '"availability":"Available"},{"countryCode":"ES","availability":"Available"},' +
+    '{"countryCode":"FI","availability":"Available"},{"countryCode":"FR",' +
+    '"availability":"Available"},{"countryCode":"HR","availability":"Available"},' +
+    '{"countryCode":"HU","availability":"Available"},{"countryCode":"IE",' +
+    '"availability":"Available"},{"countryCode":"IT","availability":"Available"},' +
+    '{"countryCode":"LT","availability":"Unavailable"},{"countryCode":"LU",' +
+    '"availability":"Available"},{"countryCode":"LV","availability":"Unavailable"},' +
+    '{"countryCode":"MT","availability":"Available"},{"countryCode":"NL",' +
+    '"availability":"Available"},{"countryCode":"PL","availability":"Available"},' +
+    '{"countryCode":"PT","availability":"Available"},{"countryCode":"RO",' +
+    '"availability":"Available"},{"countryCode":"SE","availability":"Available"},' +
+    '{"countryCode":"SI","availability":"Available"},{"countryCode":"SK",' +
+    '"availability":"Available"},{"countryCode":"XI","availability":"Available"}]}';
 
 /**
  * A fault as the test service sends it, with HTTP 200.
@@ -290,7 +328,8 @@ func testCheck() {
     testing.assertContains($seen[0].body, ":countryCode>IE</");
     testing.assertContains($seen[0].body, ":vatNumber>6388047V</");
     testing.assertTrue(
-        strings.indexOf($seen[0].body, "countryCode") < strings.indexOf($seen[0].body, "vatNumber"));
+        strings.indexOf($seen[0].body, "countryCode") <
+            strings.indexOf($seen[0].body, "vatNumber"));
 }
 
 func testCheckApprox() {
@@ -407,7 +446,8 @@ func testOddReplies() {
             status: 200,
             contentType: XML_TYPE,
             body: ENV_OPEN +
-                '<env:Fault><faultcode>env:Server</faultcode><faultstring>something broke: see log</faultstring></env:Fault>' +
+                '<env:Fault><faultcode>env:Server</faultcode>' +
+                '<faultstring>something broke: see log</faultstring></env:Fault>' +
                 ENV_CLOSE
         },
         ok(strings.replace(VALID, "<ns2:valid>true</ns2:valid>", "<ns2:valid>yes</ns2:valid>")),
@@ -456,7 +496,7 @@ func testAnOversizedReplyIsALimit() {
 }
 
 # A server that does not answer is kind "timeout", not a ViesError, and is
-# not retried (the bundled soap module passes the kind on since 0.26.0).
+# not retried (the bundled soap module passes the kind on).
 func testATimeoutIsKindTimeout() {
     def l as net.Listener init net.listen("127.0.0.1:0");
     def t as task of int init spawn {
@@ -808,7 +848,8 @@ func testStatusKeepsOtherAvailabilities() {
     def f as Fake init fake([
         jsonReply(
             200,
-            '{"vow":{"available":false},"countries":[{"countryCode":"DE","availability":"Monitoring Disabled"}],"extra":1}')
+            '{"vow":{"available":false},"countries":[{"countryCode":"DE",' +
+                '"availability":"Monitoring Disabled"}],"extra":1}')
     ]);
     def s as Status init status(withStatusEndpoint(client(), $f.url));
     testing.assertFalse($s.available);
@@ -829,7 +870,8 @@ func testStatusRefusesAMalformedAnswer() {
         jsonReply(200, '{"vow":{"available":true},"countries":{}}'),
         jsonReply(
             200,
-            '{"vow":{"available":true},"countries":[{"countryCode":"de","availability":"Available"}]}'),
+            '{"vow":{"available":true},"countries":[{"countryCode":"de",' +
+                '"availability":"Available"}]}'),
         jsonReply(200, '{"vow":{"available":true},"countries":[{"countryCode":"DE"}]}'),
         jsonReply(
             200,
