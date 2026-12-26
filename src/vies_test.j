@@ -931,6 +931,18 @@ func testAnOversizedStatusIsALimit() {
     finish($f);
 }
 
+func testADeeplyNestedStatusIsALimit() {
+    def f as Fake init fake([jsonReply(200, strings.replicate("[", 20000))]);
+    def kind as string init "";
+    try {
+        status(withStatusEndpoint(fakeClient($f), $f.url));
+    } catch (e) {
+        $kind = $e.kind;
+    }
+    testing.assertEqual($kind, "limit");
+    finish($f);
+}
+
 func testAStatusTimeoutIsKindTimeout() {
     def l as net.Listener init net.listen("127.0.0.1:0");
     def t as task of int init spawn {

@@ -1,6 +1,3 @@
-<!-- SPDX-License-Identifier: LGPL-3.0-only -->
-<!-- SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev> -->
-
 # Design
 
 ## Scope
@@ -66,7 +63,8 @@ Not in scope:
   VIES's fault code ("" for an HTTP failure, a malformed reply or an
   unrecognised faultstring), `transient` whether trying later may help,
   `status` the HTTP status of the exchange.
-- The generic kinds pass on: `"limit"` for a reply over `MAX_REPLY_BYTES`,
+- The generic kinds pass on: `"limit"` for a reply over `MAX_REPLY_BYTES` or
+  nested past the decoding caps of `json` and `xml`,
   `"timeout"` and `"closed"` from the transport, `"cancelled"` unchanged,
   and `"net"`: a server that cannot be reached (refused, reset, DNS, TLS, a
   close before any answer) is the transport's `net.NetError`, passed on with
@@ -89,7 +87,7 @@ Not in scope:
 
 ## Testing and validation
 
-- `src/vies_test.j` (30 tests) runs against a loopback `httpd` fake whose
+- `src/vies_test.j` runs against a loopback `httpd` fake whose
   replies were recorded on 2026-11-14 from the live service and the test
   service (valid and invalid numbers, `checkVatApprox`, faults, the status
   endpoint).

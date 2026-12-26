@@ -838,9 +838,9 @@ export func checkApprox(
  * @return {Status} the service's own flag and each member state's
  * @throws {ViesError} kind `"vies"` with code `""` for an HTTP failure (its
  *   `status`; `transient` for `UNAVAILABLE_STATUS`) or a malformed answer;
- *   `"limit"` for a reply over `MAX_REPLY_BYTES`, `"timeout"` when the
- *   server does not answer in time, `"closed"` when it closes the
- *   connection mid-reply
+ *   `"limit"` for a reply over `MAX_REPLY_BYTES` or nested past `json`'s
+ *   decoding cap, `"timeout"` when the server does not answer in time,
+ *   `"closed"` when it closes the connection mid-reply
  * @throws {net.NetError} kind `"net"` when the service cannot be reached
  *   (refused, reset, DNS, TLS, a close before any answer)
  * @example
@@ -888,6 +888,9 @@ export func status(c as Client) as Status {
     try {
         $doc = json.decode($r.body);
     } catch (e) {
+        if ($e.kind == "limit") {
+            throw Error{kind: "limit", message: "vies: " + $what + ": " + $e.message};
+        }
         $bad = true;
     }
     if ($bad) {
